@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f172a" />
+  <title>Moana Voice</title>
+  <link rel="manifest" href="manifest.webmanifest" />
+  <style>
+    :root{--bg:#f1f5f9;--card:#fff;--ink:#0f172a;--muted:#64748b;--line:#cbd5e1;--dark:#0f172a;--blue:#1e3a8a;--green:#14532d;--red:#7f1d1d;--amber:#92400e}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{margin:0;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--bg);color:var(--ink);padding:10px;padding-bottom:280px}
+    body.panel-hidden{padding-bottom:20px}
+    button,input,select{font:inherit}
+    button{cursor:pointer;border:0}
+    .app{max-width:920px;margin:0 auto}
+    .top{position:sticky;top:0;z-index:30;background:rgba(241,245,249,.97);backdrop-filter:blur(12px);padding:8px 0 10px;border-bottom:1px solid #e2e8f0}
+    .hero{background:var(--card);border:1px solid #e2e8f0;border-radius:20px;padding:12px;box-shadow:0 1px 8px rgba(15,23,42,.06)}
+    .hero-row{display:flex;align-items:center;gap:10px}
+    .logo{width:42px;height:42px;border-radius:14px;background:var(--dark);color:white;display:grid;place-items:center;font-size:24px;flex:0 0 auto}
+    h1{font-size:20px;line-height:1;margin:0;font-weight:950;letter-spacing:-.04em}
+    h2{font-size:18px;margin:0 0 10px;font-weight:950}
+    .tag,.mi,.hint{color:var(--muted);font-size:13px}
+    .tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:8px}
+    .tab{height:42px;border-radius:15px;font-weight:950;background:#fff;border:1px solid var(--line)}
+    .tab.active{background:var(--dark);color:white}
+    .selectors{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}
+    select,input{width:100%;border:1px solid var(--line);border-radius:16px;background:#fff;padding:11px;font-weight:850;color:var(--ink)}
+    .learn-hint{font-weight:850;margin:10px 4px 6px;color:var(--muted);font-size:13px}
+    .cards-row{display:flex;flex-wrap:nowrap;gap:10px;overflow-x:auto;overflow-y:hidden;padding:6px 4px 12px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+    .cards-row::-webkit-scrollbar{height:7px}.cards-row::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:999px}
+    .card{background:#fff;border:1px solid #e2e8f0;border-radius:18px;padding:8px;text-align:center;box-shadow:0 1px 8px rgba(15,23,42,.06);flex:0 0 150px;width:150px;max-width:150px;scroll-snap-align:start}
+    .card.active{outline:3px solid var(--dark);border-color:var(--dark)}
+    .pic{height:86px;border-radius:14px;border:1px dashed var(--line);background:#f8fafc;display:grid;place-items:center;font-size:38px;overflow:hidden;margin-bottom:7px}
+    .pic img{width:100%;height:100%;object-fit:cover}
+    .word{font-size:16px;font-weight:950;line-height:1.1}
+    .focus,.panel{background:#fff;border:1px solid #e2e8f0;border-radius:22px;padding:14px;box-shadow:0 1px 8px rgba(15,23,42,.06)}
+    .focus-pic{height:190px;border-radius:22px;border:1px dashed var(--line);background:#f8fafc;display:grid;place-items:center;font-size:92px;overflow:hidden;margin:10px 0}
+    .focus-pic img{width:100%;height:100%;object-fit:cover}
+    .focus-word{font-size:32px;font-weight:950;line-height:1.05}
+    .label{font-size:11px;font-weight:950;color:var(--muted);text-transform:uppercase}
+    .row{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+    .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px;margin-top:8px}
+    .btn{border-radius:14px;min-height:38px;padding:8px 6px;font-size:12px;font-weight:950;display:flex;align-items:center;justify-content:center}
+    .dark{background:var(--dark);color:white}.blue{background:var(--blue);color:white}.green{background:var(--green);color:white}.red{background:var(--red);color:white}.white{background:white;color:var(--ink);border:1px solid var(--line)}.amber{background:var(--amber);color:white}
+    .manager{margin-top:12px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:18px;padding:12px}
+    .manager-word{font-size:32px;font-weight:950;line-height:1.05;margin-top:4px}
+    .manager-preview{height:145px;border-radius:18px;border:1px dashed var(--line);background:#fff;display:grid;place-items:center;font-size:56px;overflow:hidden;margin:10px 0}
+    .manager-preview img{width:100%;height:100%;object-fit:cover}
+    .suggestions{display:grid;grid-template-columns:1fr;gap:8px;margin-top:8px}
+    .suggestion{border:1px solid var(--line);border-radius:14px;background:#fff;padding:9px;text-align:left;font-weight:850}
+    .suggestion.active{outline:3px solid var(--green);border-color:var(--green)}
+    .bottom{position:fixed;left:0;right:0;bottom:0;z-index:40;background:rgba(241,245,249,.98);backdrop-filter:blur(14px);border-top:1px solid var(--line);padding:10px 10px calc(10px + env(safe-area-inset-bottom))}
+    .bottom-inner{max-width:920px;margin:0 auto;background:#fff;border:1px solid #e2e8f0;border-radius:22px;padding:10px;box-shadow:0 -8px 28px rgba(15,23,42,.12)}
+    .bigq{font-size:16px;font-weight:950;line-height:1.15}
+    .answer{background:#f1f5f9;border-radius:16px;padding:10px;margin:8px 0;font-size:25px;font-weight:950;line-height:1.05}
+    .english{background:#eef2ff;border:1px solid #c7d2fe;border-radius:14px;padding:8px;margin-top:8px;font-weight:850;color:#1e1b4b}
+    .controls{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}
+    .ctrl{border-radius:13px;min-height:44px;font-size:11px;font-weight:950;padding:7px 4px}
+    .ctrl:disabled,.btn:disabled{opacity:.42;cursor:not-allowed}
+    .record-row{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:7px}
+    .msg,.voicebox{margin-top:7px;border-radius:14px;padding:8px;font-weight:800;font-size:13px;white-space:pre-wrap}
+    .msg{background:#eff6ff;color:#1e3a8a;border:1px solid #bfdbfe}
+    .voicebox{background:var(--dark);color:#fff}
+    .hidden{display:none!important}
+    .modal{position:fixed;inset:0;background:rgba(15,23,42,.94);z-index:100;display:flex;align-items:center;justify-content:center;padding:14px}
+    .box{width:min(680px,100%);background:white;border-radius:26px;padding:14px}
+    .video{width:100%;height:min(58vh,420px);background:#020617;border-radius:20px;object-fit:cover}
+    @media(min-width:760px){body{padding:18px;padding-bottom:300px}.selectors{grid-template-columns:1fr 1fr}.card{flex-basis:165px;width:165px;max-width:165px}.pic{height:92px}.answer{font-size:32px}.suggestions{grid-template-columns:1fr 1fr}}
+  
+.lang-menu{
+  margin-left:auto;
+  min-width:104px;
+}
+.lang-menu select{
+  width:100%;
+  border:1px solid #cbd5e1;
+  border-radius:14px;
+  background:#fff;
+  padding:8px 9px;
+  font-weight:950;
+  font-size:12px;
+  color:#0f172a;
+}
+.lang-label{
+  font-size:10px;
+  font-weight:950;
+  color:#64748b;
+  text-transform:uppercase;
+  margin-bottom:3px;
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <header class="hero">
+      <div class="hero-row">
+        <div class="logo">🎙️</div>
+        <div>
+          <h1>Moana Voice</h1>
+          <p class="tag">Pacific language learning app.</p>
+        </div>
+        <div class="lang-menu">
+          <div class="lang-label">Language</div>
+          <select id="languageSelect">
+            <option value="maori" selected>Māori</option>
+          </select>
+        </div>
+      </div>
+    </header>
+    <div class="tabs">
+      <button id="tabLearn" class="tab active">Learn</button>
+      <button id="tabCamera" class="tab">Camera</button>
+      <button id="tabPractice" class="tab">Practice</button>
+    </div>
+    <div id="learnTop">
+      <div class="selectors">
+        <select id="placeSelect"></select>
+        <select id="questionSelect"></select>
+      </div>
+    </div>
+  </div>
+
+  <main id="learnView">
+    <div class="learn-hint">Swipe sideways through the pictures →</div>
+    <section id="items" class="cards-row"></section>
+  </main>
+
+  <main id="focusView" class="hidden">
+    <section id="focusCard" class="focus"></section>
+  </main>
+
+  <main id="cameraView" class="hidden">
+    <section class="panel">
+      <h2>Camera / Word Manager</h2>
+      <p class="mi">Choose an existing word, or make a new category and word. Type English like “dog” and choose the best Māori suggestion.</p>
+
+      <div class="row">
+        <button id="newCategoryBtn" class="btn amber">+ Category</button>
+        <button id="showAddWordBtn" class="btn green">+ New word</button>
+      </div>
+
+      <div id="newCategoryBox" class="manager hidden">
+        <div class="label">New category</div>
+        <input id="newCategoryName" placeholder="Animals, Tools, Beach..." />
+        <input id="newCategoryMaori" placeholder="Māori category name, e.g. ngā kararehe" style="margin-top:8px" />
+        <button id="saveCategoryBtn" class="btn green" style="width:100%;margin-top:8px">Save category</button>
+      </div>
+
+      <div id="addWordBox" class="manager hidden">
+        <div class="label">Add new word</div>
+        <select id="addWordCategory"></select>
+        <input id="englishThing" placeholder="Type English: dog, horse, pig..." style="margin-top:8px" />
+        <input id="customMaori" placeholder="Or type Māori word manually" style="margin-top:8px" />
+        <div id="suggestions" class="suggestions"></div>
+        <button id="addWordBtn" class="btn green" style="width:100%;margin-top:8px">Add word to category</button>
+        <p class="hint">This does not auto-recognise the photo yet. You tell it the English word, then choose the best Māori suggestion.</p>
+      </div>
+
+      <div class="manager">
+        <div class="label">Manage existing word</div>
+        <input id="wordSearch" placeholder="Search: dog, cup, bread..." />
+        <select id="wordSelect" style="margin-top:10px"></select>
+        <div id="wordManager"></div>
+      </div>
+    </section>
+  </main>
+
+  <main id="practiceView" class="hidden">
+    <section class="panel">
+      <h2>Quick Practice</h2>
+      <p class="mi">Press Random. Say the answer.</p>
+      <div class="row">
+        <button id="randomPractice" class="btn dark">🎲 Random</button>
+        <button id="practiceSpeak" class="btn blue">▶️ Q</button>
+      </div>
+      <div id="practiceBox" class="panel" style="margin-top:10px;background:#f8fafc"></div>
+    </section>
+  </main>
+</div>
+
+<section id="bottomPanel" class="bottom">
+  <div class="bottom-inner">
+    <div class="label">Question</div>
+    <div id="activeQuestion" class="bigq"></div>
+    <button id="toggleEnglish" class="btn white" style="width:100%;margin-top:7px">Show English</button>
+    <div id="englishBox" class="english hidden"></div>
+    <div id="answer" class="answer">Kōwhiria tētahi pikitia.</div>
+    <div class="controls">
+      <button class="ctrl blue" id="sayQuestion">▶️ Q</button>
+      <button class="ctrl dark" id="sayAnswer">▶️ A</button>
+      <button class="ctrl green" id="playConversation">▶️ Chat</button>
+    </div>
+    <div class="record-row">
+      <button class="btn blue" id="recordQuestion">● Person 1 Q</button>
+      <button class="btn green" id="recordAnswer">● Person 2 A</button>
+    </div>
+    <div id="message" class="msg hidden"></div>
+    <div id="voiceResult" class="voicebox hidden"></div>
+  </div>
+</section>
+
+<div id="liveCameraModal" class="modal hidden">
+  <div class="box">
+    <div id="liveCameraTitle" style="font-weight:950;font-size:20px;margin-bottom:10px">Take shot</div>
+    <video id="liveCameraVideo" class="video" autoplay playsinline></video>
+    <canvas id="liveCameraCanvas" class="hidden"></canvas>
+    <div class="row">
+      <button id="saveLiveShot" class="btn green">📸 Save shot</button>
+      <button id="closeLiveCamera" class="btn red">Close</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function I(id,mi,e,s){return{id,mi,e,search:(s||id)+' '+mi,custom:false}}
+function Q(id,mi,type,en,fix=''){return{id,mi,type,en,fix}}
+function P(id,cat,name,mi,e,pa,items,qs,custom=false){return{id,cat,name,mi,e,pa,items,qs,custom}}
+const B={
+  name:Q('name','He aha tēnei?','HE','What is this?'),near:Q('near','He aha tēnā?','HE','What is that?'),plural:Q('plural','He aha ēnei?','HE','What are these?'),
+  eat:Q('eat','He aha tāu e kai ana?','HE','What are you eating?'),drink:Q('drink','He aha tāu e inu ana?','HE','What are you drinking?'),
+  hold:Q('hold','He aha tāu e pupuri ana?','HE','What are you holding?'),look:Q('look','He aha tāu e titiro ana?','HE','What are you looking at?'),
+  get:Q('get','He aha tāu e tiki ana?','HE','What are you getting?'),use:Q('use','He aha tāu e whakamahi ana?','HE','What are you using?'),
+  wash:Q('wash','He aha tāu e horoi ana?','HE','What are you washing?'),wear:Q('wear','He aha tāu e mau ana?','HE','What are you wearing / putting on?'),
+  open:Q('open','He aha tāu e whakatuwhera ana?','HE','What are you opening?'),close:Q('close','He aha tāu e kati ana?','HE','What are you closing?'),
+  fix:Q('fix','He aha tāu e whakatika ana?','HE','What are you fixing?'),read:Q('read','He aha tāu e pānui ana?','HE','What are you reading?'),
+  write:Q('write','He aha tāu e tuhi ana?','HE','What are you writing?'),play:Q('play','He aha tāu e tākaro ana?','HE','What are you playing?'),
+  buy:Q('buy','He aha tāu e hoko ana?','HE','What are you buying?'),pay:Q('pay','He aha tāu e utu ana?','HE','What are you paying with?'),
+  ride:Q('ride','He aha tāu e eke ana?','HE','What are you riding?'),who:Q('who','Ko wai tēnei?','KO','Who is this?'),
+  where:Q('where','Kei hea koe?','KEI_PLACE','Where are you?'),sleep:Q('sleep','Kei hea koe e moe ana?','FIXED','Where are you sleeping?','Kei runga i te moenga.'),
+  sit:Q('sit','Kei hea koe e noho ana?','FIXED','Where are you sitting?','Kei runga i te tūru.')
+}
+const qs=a=>a.map(x=>B[x])
+const BASE_PLACES=[
+P('kitchen','House','Kitchen','te kīhini','🍳','te kīhini',[I('bread','parāoa','🍞','bread food'),I('milk','miraka','🥛','milk drink'),I('water','wai','💧','water drink'),I('cup','kapu','☕','cup mug'),I('plate','pereti','🍽️','plate'),I('spoon','pune','🥄','spoon'),I('knife','naihi','🔪','knife'),I('fork','paoka','🍴','fork'),I('butter','pata','🧈','butter'),I('jam','tīamu','🍓','jam'),I('cheese','tīhi','🧀','cheese'),I('tea','tī','🍵','tea'),I('coffee','kawhe','☕','coffee'),I('eggs','hēki','🥚','eggs'),I('fridge','pouaka makariri','🧊','fridge'),I('oven','umu','🔥','oven'),I('table','tēpu','🪑','table'),I('chair','tūru','🪑','chair'),I('apple','āporo','🍎','apple'),I('banana','panana','🍌','banana'),I('potato','rīwai','🥔','potato'),I('salt','tote','🧂','salt'),I('sugar','huka','🧂','sugar'),I('jug','ipu wai','🫙','jug')],qs(['name','near','plural','eat','drink','hold','look','get','use','open','close','where'])),
+P('animals','Nature','Animals','ngā kararehe','🐾','ngā kararehe',[I('dog','kurī','🐕','dog animal pet'),I('cat','ngeru','🐈','cat animal pet'),I('bird','manu','🐦','bird'),I('horse','hōiho','🐎','horse'),I('pig','poaka','🐖','pig'),I('cow','kau','🐄','cow'),I('sheep','hipi','🐑','sheep'),I('goat','koati','🐐','goat'),I('chicken','heihei','🐔','chicken'),I('fish','ika','🐟','fish')],qs(['name','near','plural','look','hold','where'])),
+P('bathroom','House','Bathroom','te wharepaku','🚿','te wharepaku',[I('soap','hopi','🧼','soap'),I('towel','tauera','🧺','towel'),I('water','wai','💧','water'),I('mirror','whakaata','🪞','mirror'),I('toilet','wharepaku','🚽','toilet'),I('shower','ua','🚿','shower'),I('toothbrush','paraihe niho','🪥','toothbrush'),I('toothpaste','kirīmi niho','🦷','toothpaste'),I('comb','heru','💇','comb'),I('shampoo','hopi makawe','🧴','shampoo'),I('face','kanohi','🙂','face'),I('hands','ringaringa','🙌','hands'),I('hair','makawe','💇','hair')],qs(['name','wash','use','hold','look','get','where'])),
+P('bedroom','House','Bedroom','te rūma moe','🛏️','te rūma moe',[I('bed','moenga','🛏️','bed'),I('blanket','paraikete','🧣','blanket'),I('pillow','urunga','🛌','pillow'),I('phone','waea','📱','phone'),I('lamp','rama','💡','lamp'),I('book','pukapuka','📘','book'),I('door','kūaha','🚪','door'),I('window','matapihi','🪟','window'),I('clothes','kākahu','👕','clothes'),I('shoes','hū','👟','shoes'),I('chair','tūru','🪑','chair'),I('table','tēpu','🪑','table'),I('bag','pēke','🎒','bag')],qs(['name','hold','look','get','wear','open','close','sleep','sit','where'])),
+P('garage','House','Garage','te karāti','🧰','te karāti',[I('mower','mīhini tapahi pātītī','🚜','mower lawnmower'),I('car','motokā','🚗','car vehicle'),I('tools','taputapu','🔧','tools'),I('petrol','penehīni','⛽','petrol'),I('box','pouaka','📦','box'),I('door','kūaha','🚪','door'),I('hammer','hama','🔨','hammer'),I('screwdriver','huriwiri','🪛','screwdriver'),I('screw','tīwiri','🔩','screw'),I('nut','nati','⚙️','nut bolt'),I('wheel','wīra','🛞','wheel'),I('battery','pākahiko','🔋','battery'),I('chain','mekameka','⛓️','chain'),I('oil','hinu','🛢️','oil')],qs(['name','fix','hold','look','get','open','close','where'])),
+P('vehicle','Travel','Inside Vehicle','i roto i te motokā','🚗','roto i te motokā',[I('seatbelt','tātua haumaru','🎗️','seatbelt'),I('wheel','urungi','⭕','steering wheel'),I('keys','kī','🔑','keys'),I('phone','waea','📱','phone'),I('window','matapihi','🪟','window'),I('mirror','whakaata','🪞','mirror'),I('bag','pēke','🎒','bag'),I('door','kūaha','🚪','door'),I('seat','nohoanga','💺','seat'),I('water','wai','💧','water'),I('map','mapi','🗺️','map'),I('glove','karapu','🧤','glove')],qs(['name','hold','look','wear','open','close','sit','where'])),
+P('classroom','School','Classroom','te akomanga','🏫','te akomanga',[I('book','pukapuka','📘','book'),I('pen','pene','✏️','pen'),I('pencil','pene rākau','✏️','pencil'),I('paper','pepa','📄','paper'),I('desk','tēpu','🧑‍🏫','desk table'),I('chair','tūru','🪑','chair'),I('bag','pēke','🎒','bag'),I('teacher','te kaiako','👩‍🏫','teacher'),I('computer','rorohiko','💻','computer'),I('ruler','ruri','📏','ruler'),I('glue','kāpia','🧴','glue'),I('scissors','kutikuti','✂️','scissors'),I('friend','taku hoa','🧒','friend')],qs(['name','read','write','hold','look','use','who','sit','where'])),
+P('shop','Town','Shop','te toa','🛒','te toa',[I('bread','parāoa','🍞','bread'),I('milk','miraka','🥛','milk'),I('eggs','hēki','🥚','eggs'),I('money','moni','💵','money'),I('basket','kete','🧺','basket'),I('counter','kaitatau','🏪','counter'),I('bag','pēke','🛍️','bag'),I('receipt','rīhiti','🧾','receipt'),I('apple','āporo','🍎','apple'),I('banana','panana','🍌','banana'),I('cheese','tīhi','🧀','cheese'),I('water','wai','💧','water'),I('biscuits','pihikete','🍪','biscuits'),I('rice','raihi','🍚','rice')],qs(['name','buy','pay','hold','look','get','where'])),
+P('outside','Outside','Outside','ki waho','🌳','waho',[I('tree','rākau','🌳','tree'),I('grass','pātītī','🌱','grass'),I('sun','rā','☀️','sun'),I('rain','ua','🌧️','rain'),I('dog','kurī','🐕','dog'),I('cat','ngeru','🐈','cat'),I('bike','pahikara','🚲','bike'),I('gate','kēti','🚪','gate'),I('road','huarahi','🛣️','road'),I('house','whare','🏠','house'),I('cloud','kapua','☁️','cloud'),I('bird','manu','🐦','bird'),I('flower','putiputi','🌸','flower'),I('sand','oneone','🏖️','sand soil')],qs(['name','look','ride','open','close','where'])),
+P('laundry','House','Laundry','te rūma horoi kākahu','🧺','te rūma horoi kākahu',[I('clothes','kākahu','👕','clothes'),I('washing machine','mīhini horoi','🧺','washing machine'),I('basket','kete','🧺','basket'),I('soap powder','paura horoi','🧼','soap powder'),I('water','wai','💧','water'),I('towel','tauera','🧺','towel'),I('shirt','hāte','👕','shirt'),I('pants','tarau','👖','pants')],qs(['name','wash','hold','look','get','use','where']))
+]
+const WORD_SUGGESTIONS={
+  dog:[['kurī','dog'],['kararehe','animal'],['mōkai','pet']],
+  cat:[['ngeru','cat'],['kararehe','animal'],['mōkai','pet']],
+  bird:[['manu','bird'],['kararehe','animal']],
+  horse:[['hōiho','horse'],['kararehe','animal']],
+  pig:[['poaka','pig'],['kararehe','animal']],
+  cow:[['kau','cow'],['kararehe','animal']],
+  sheep:[['hipi','sheep'],['kararehe','animal']],
+  goat:[['koati','goat'],['kararehe','animal']],
+  chicken:[['heihei','chicken'],['manu','bird']],
+  fish:[['ika','fish'],['kararehe','animal']],
+  fly:[['ngaro','fly / insect'],['ngārara','insect / creepy-crawly']],
+  bug:[['ngārara','insect / creepy-crawly'],['pepeke','insect']],
+  insect:[['pepeke','insect'],['ngārara','insect / creepy-crawly']],
+  cup:[['kapu','cup'],['ipu','container / vessel']],
+  plate:[['pereti','plate'],['rīhi','dish / plate']],
+  bread:[['parāoa','bread'],['kai','food']],
+  water:[['wai','water'],['inu','drink']],
+  car:[['motokā','car'],['waka','vehicle / vessel']],
+  tree:[['rākau','tree / wood'],['tipu','plant']],
+  flower:[['putiputi','flower'],['tipu','plant']]
+}
+const fallbackSuggestions=[['kararehe','animal'],['mea','thing'],['taputapu','tool/equipment'],['kai','food'],['tipu','plant']]
+function load(k,f){try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(f))}catch{return f}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{msg('Storage full. Delete saved audio/photos if saving stops.')}}
+let customPlaces=load('mlt22_customPlaces',[])
+let PLACES=[...BASE_PLACES,...customPlaces]
+const state={tab:'learn',placeId:'kitchen',questionId:'name',itemId:'',focus:false,photos:load('mlt22_photos',{}),audios:load('mlt22_audios',{}),shownEnglish:false,recorder:null,recordingKey:'',chunks:[],cameraWordId:'',liveStream:null,selectedSuggestion:null,livePid:'',liveIid:''}
+function saveCustom(){save('mlt22_customPlaces',customPlaces);PLACES=[...BASE_PLACES,...customPlaces]}
+function gp(){return PLACES.find(p=>p.id===state.placeId)||PLACES[0]}
+function gq(){let p=gp();return p.qs.find(q=>q.id===state.questionId)||p.qs[0]}
+function gi(){return gp().items.find(i=>i.id===state.itemId)||null}
+function np(q){return q.type==='HE'||q.type==='KO'}
+function pk(pid,iid){return pid+':'+iid}
+function qk(){let p=gp(),q=gq();return `q:${p.id}:${q.id}`}
+function ak(){let p=gp(),q=gq(),it=gi();return `a:${p.id}:${q.id}:${it?it.id:'fixed'}`}
+function wk(pid,iid){return `w:${pid}:${iid}`}
+function ans(){
+  let p=gp(),q=gq(),it=gi();
+
+  // Starter pattern rule:
+  // He question -> He answer
+  // Ko question -> Ko answer
+  // Kei question -> Kei answer
+  if(q.type==='KEI_PLACE')return `Kei ${p.pa} au.`;
+  if(q.type==='FIXED')return q.fix;
+  if(!it)return 'Kōwhiria tētahi pikitia.';
+
+  if(q.type==='KO')return `Ko ${it.mi} tēnei.`;
+
+  // Every He / He aha question stays in the He pattern.
+  // Example: He aha tāu e kai ana? -> He parāoa.
+  if(q.type==='HE'){
+    if(q.id==='plural')return `He ${it.mi} ēnei.`;
+    return `He ${it.mi}.`;
+  }
+
+  return `He ${it.mi}.`;
+}
+function render(){tabs();selectors();items();focusCard();answer();categorySelect();cameraSelect();suggestions()}
+function tabs(){['Learn','Camera','Practice'].forEach(n=>document.getElementById('tab'+n).classList.toggle('active',state.tab===n.toLowerCase()));let learn=state.tab==='learn'&&!state.focus,focus=state.tab==='learn'&&state.focus;document.getElementById('learnTop').classList.toggle('hidden',!learn);document.getElementById('learnView').classList.toggle('hidden',!learn);document.getElementById('focusView').classList.toggle('hidden',!focus);document.getElementById('cameraView').classList.toggle('hidden',state.tab!=='camera');document.getElementById('practiceView').classList.toggle('hidden',state.tab!=='practice');document.getElementById('bottomPanel').classList.toggle('hidden',!focus);document.body.classList.toggle('panel-hidden',!focus)}
+function setTab(t){state.tab=t;if(t!=='learn')state.focus=false;clear();render()}
+function selectors(){let ps=document.getElementById('placeSelect');ps.innerHTML='';PLACES.forEach(p=>{let o=document.createElement('option');o.value=p.id;o.textContent=`${p.e} ${p.name} — ${p.mi}`;ps.appendChild(o)});ps.value=state.placeId;let qsEl=document.getElementById('questionSelect');qsEl.innerHTML='';gp().qs.forEach(q=>{let o=document.createElement('option');o.value=q.id;o.textContent=q.mi;qsEl.appendChild(o)});qsEl.value=state.questionId}
+function items(){let p=gp(),wrap=document.getElementById('items');wrap.innerHTML='';p.items.forEach(it=>{let photo=state.photos[pk(p.id,it.id)],b=document.createElement('button');b.className=`card ${it.id===state.itemId?'active':''}`;b.innerHTML=`<div class="pic">${photo?`<img src="${photo}" alt="${it.mi}">`:it.e}</div><div class="word">${it.mi}</div>`;b.onclick=()=>{state.itemId=it.id;state.focus=true;clear();play(wk(p.id,it.id),'word');render()};wrap.appendChild(b)})}
+
+function resetPracticeRecordings(){
+  // Practice Q/A recordings are temporary for the focus screen.
+  // Pressing Back clears them so the next learner can have a fresh go.
+  try{
+    delete state.audios[qk()];
+    delete state.audios[ak()];
+    save('mlt22_audios',state.audios);
+  }catch(e){}
+  if(state.recorder&&state.recorder.state==='recording'){
+    try{state.recorder.stop()}catch(e){}
+  }
+}
+function focusCard(){let card=document.getElementById('focusCard'),it=gi(),p=gp();if(!state.focus||!it){card.innerHTML='';return}let photo=state.photos[pk(p.id,it.id)];card.innerHTML=`<button id="backBtn" class="btn white">← Back</button><div class="focus-pic">${photo?`<img src="${photo}" alt="${it.mi}">`:it.e}</div><div class="focus-word">${it.mi}</div><div class="mi">${p.name} / ${p.mi}</div><div class="mi" style="margin-top:10px;font-weight:850">Use the bottom panel for Q / A / Chat.</div>`;document.getElementById('backBtn').onclick=()=>{resetPracticeRecordings();state.focus=false;clear();render()}}
+function answer(){let q=gq(),disabled=np(q)&&!gi();document.getElementById('activeQuestion').textContent=q.mi;document.getElementById('answer').textContent=ans();document.getElementById('englishBox').textContent=q.en||'';document.getElementById('englishBox').classList.toggle('hidden',!state.shownEnglish);document.getElementById('toggleEnglish').textContent=state.shownEnglish?'Hide English':'Show English';['sayAnswer','recordAnswer','playConversation'].forEach(id=>document.getElementById(id).disabled=disabled);document.getElementById('recordQuestion').textContent=state.recordingKey===qk()?'■ Stop Q':'● Person 1 Q';document.getElementById('recordAnswer').textContent=state.recordingKey===ak()?'■ Stop A':'● Person 2 A'}
+function msg(t){let e=document.getElementById('message');e.textContent=t;e.classList.toggle('hidden',!t)}
+function voice(t){let e=document.getElementById('voiceResult');e.textContent=t;e.classList.toggle('hidden',!t)}
+function clear(){msg('');voice('')}
+function play(k,label){if(k&&state.audios[k]){new Audio(state.audios[k]).play();return true}msg(`No ${label||'voice'} recording yet. Record it first.`);return false}
+async function record(k,label){if(state.recorder&&state.recorder.state==='recording'){state.recorder.stop();return}if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||typeof MediaRecorder==='undefined'){msg('Recording not supported here. Try Chrome on phone.');return}try{let stream=await navigator.mediaDevices.getUserMedia({audio:true});state.chunks=[];let rec=new MediaRecorder(stream);state.recorder=rec;state.recordingKey=k;rec.ondataavailable=e=>{if(e.data.size)state.chunks.push(e.data)};rec.onstop=()=>{let blob=new Blob(state.chunks,{type:'audio/webm'}),reader=new FileReader();reader.onload=()=>{state.audios[k]=reader.result;save('mlt22_audios',state.audios);stream.getTracks().forEach(t=>t.stop());state.recorder=null;state.recordingKey='';msg(`${label} voice saved.`);render()};reader.readAsDataURL(blob)};rec.start();msg(`Recording ${label}. Press same button to stop.`);answer()}catch{msg('Mic blocked. Allow microphone permission and try again.')}}
+async function waitAudio(src){return new Promise(res=>{let a=new Audio(src);a.onended=res;a.onerror=res;a.play().catch(res)})}
+async function chat(){let q=gq();if(np(q)&&!gi()){msg('Pick a picture first.');return}if(!state.audios[qk()]&&!state.audios[ak()]){msg('Record Person 1 question and Person 2 answer first.');return}msg('Playing your chat: Person 1 question, then Person 2 answer.');if(state.audios[qk()])await waitAudio(state.audios[qk()]);else return msg('No Person 1 question recording yet.');await new Promise(r=>setTimeout(r,350));if(state.audios[ak()])await waitAudio(state.audios[ak()]);else msg('No Person 2 answer recording yet.')}
+async function openCam(pid,iid){state.livePid=pid;state.liveIid=iid;let p=PLACES.find(x=>x.id===pid),it=p?.items.find(x=>x.id===iid);document.getElementById('liveCameraTitle').textContent=`Take shot for ${it?it.mi:'word'}`;document.getElementById('liveCameraModal').classList.remove('hidden');let video=document.getElementById('liveCameraVideo');try{if(state.liveStream)state.liveStream.getTracks().forEach(t=>t.stop());state.liveStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}},audio:false});video.srcObject=state.liveStream;await video.play()}catch{msg('Camera blocked. Allow camera permission and try again.');closeCam()}}
+function closeCam(){let v=document.getElementById('liveCameraVideo');document.getElementById('liveCameraModal').classList.add('hidden');if(v)v.srcObject=null;if(state.liveStream){state.liveStream.getTracks().forEach(t=>t.stop());state.liveStream=null}}
+function saveShot(){if(!state.livePid||!state.liveIid)return;let video=document.getElementById('liveCameraVideo'),canvas=document.getElementById('liveCameraCanvas');canvas.width=video.videoWidth||720;canvas.height=video.videoHeight||960;canvas.getContext('2d').drawImage(video,0,0,canvas.width,canvas.height);state.photos[pk(state.livePid,state.liveIid)]=canvas.toDataURL('image/jpeg',.82);save('mlt22_photos',state.photos);closeCam();msg('Shot saved.');render()}
+function repeat(){let SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){voice('Voice check not supported here. Try Android Chrome.');return}let rec=new SR();rec.lang='mi-NZ';rec.interimResults=false;rec.continuous=false;rec.maxAlternatives=1;voice('Listening now.');rec.onresult=e=>voice('You said: '+(e.results?.[0]?.[0]?.transcript||''));rec.onerror=()=>voice('I could not hear that clearly.');rec.start()}
+const allWords=()=>PLACES.flatMap(p=>p.items.map(it=>({...it,placeId:p.id,placeName:p.name,placeMaori:p.mi})))
+function cameraSelect(){let search=(document.getElementById('wordSearch').value||'').toLowerCase(),filtered=allWords().filter(w=>(w.search+' '+w.placeName).toLowerCase().includes(search)).slice(0,120),sel=document.getElementById('wordSelect');sel.innerHTML='';filtered.forEach(w=>{let o=document.createElement('option');o.value=`${w.placeId}:${w.id}`;o.textContent=`${w.e} ${w.mi} — ${w.placeName}`;sel.appendChild(o)});if(!state.cameraWordId&&filtered[0])state.cameraWordId=`${filtered[0].placeId}:${filtered[0].id}`;if(state.cameraWordId)sel.value=state.cameraWordId;manager()}
+function manager(){let box=document.getElementById('wordManager');if(!box)return;let [pid,iid]=(state.cameraWordId||'').split(':'),p=PLACES.find(x=>x.id===pid),it=p?.items.find(x=>x.id===iid);if(!p||!it){box.innerHTML='';return}let ph=state.photos[pk(pid,iid)],wordKey=wk(pid,iid);box.innerHTML=`<div class="manager-word">${it.mi}</div><div class="mi">${p.name} / ${p.mi}</div><div class="manager-preview">${ph?`<img src="${ph}" alt="${it.mi}">`:it.e}</div><div class="row"><button id="managerShot" class="btn dark">📸 Take shot</button><button id="managerPlay" class="btn blue">▶️ Word</button></div><div class="row"><button id="managerRec" class="btn green">● Rec word</button><button id="managerDelete" class="btn white">Delete photo/audio</button></div>`;document.getElementById('managerShot').onclick=()=>openCam(pid,iid);document.getElementById('managerPlay').onclick=()=>play(wordKey,'word');document.getElementById('managerRec').onclick=()=>record(wordKey,'word');document.getElementById('managerDelete').onclick=()=>{delete state.photos[pk(pid,iid)];delete state.audios[wordKey];save('mlt22_photos',state.photos);save('mlt22_audios',state.audios);msg('Deleted photo/audio for this word.');render()}}
+function categorySelect(){let sel=document.getElementById('addWordCategory');if(!sel)return;sel.innerHTML='';PLACES.forEach(p=>{let o=document.createElement('option');o.value=p.id;o.textContent=`${p.e} ${p.name} — ${p.mi}`;sel.appendChild(o)})}
+function norm(s){return String(s||'').toLowerCase().trim()}
+function currentSuggestions(){let eng=norm(document.getElementById('englishThing')?.value);let found=WORD_SUGGESTIONS[eng]||[];if(!found.length){let keys=Object.keys(WORD_SUGGESTIONS).filter(k=>k.includes(eng)||eng.includes(k)).slice(0,3);keys.forEach(k=>found.push(...WORD_SUGGESTIONS[k].slice(0,2)))}return found.length?found:fallbackSuggestions}
+function suggestions(){let box=document.getElementById('suggestions');if(!box)return;let list=currentSuggestions();box.innerHTML='';list.slice(0,6).forEach((s,i)=>{let b=document.createElement('button');b.className=`suggestion ${state.selectedSuggestion===i?'active':''}`;b.innerHTML=`<div style="font-size:18px;font-weight:950">${s[0]}</div><div class="mi">${s[1]}</div>`;b.onclick=()=>{state.selectedSuggestion=i;document.getElementById('customMaori').value=s[0];suggestions()};box.appendChild(b)})}
+function addCategory(){let name=document.getElementById('newCategoryName').value.trim(),mi=document.getElementById('newCategoryMaori').value.trim();if(!name)return msg('Type category name first.');let id='custom_'+name.toLowerCase().replace(/[^a-z0-9]+/g,'_')+'_'+Date.now();customPlaces.push(P(id,'Custom',name,mi||name,'📁',mi||name,[],qs(['name','near','plural','look','hold','where']),true));saveCustom();document.getElementById('newCategoryName').value='';document.getElementById('newCategoryMaori').value='';msg('Category added.');render()}
+function addWord(){let catId=document.getElementById('addWordCategory').value,eng=document.getElementById('englishThing').value.trim(),maori=document.getElementById('customMaori').value.trim();if(!catId)return msg('Choose category first.');if(!eng)return msg('Type the English word first.');if(!maori)return msg('Choose or type the Māori word first.');let p=PLACES.find(x=>x.id===catId),base=p.custom?customPlaces.find(x=>x.id===catId):p;if(!base)return msg('Category not found.');let id=eng.toLowerCase().replace(/[^a-z0-9]+/g,'_')+'_'+Date.now();let newItem=I(id,maori,'📷',eng);newItem.custom=true;base.items.push(newItem);if(p.custom)saveCustom();else{customPlaces.push(P('custom_copy_'+p.id+'_'+Date.now(),'Custom',p.name+' extras',p.mi,p.e,p.pa,[newItem],p.qs,true));saveCustom()}state.placeId=base.id;state.itemId=id;state.cameraWordId=`${base.id}:${id}`;msg('Word added. Now take a shot or record word audio.');render()}
+document.getElementById('languageSelect').onchange=()=>msg('Māori is the only language added for now.');
+document.getElementById('tabLearn').onclick=()=>setTab('learn')
+document.getElementById('tabCamera').onclick=()=>setTab('camera')
+document.getElementById('tabPractice').onclick=()=>setTab('practice')
+document.getElementById('placeSelect').onchange=e=>{state.placeId=e.target.value;state.questionId=gp().qs[0].id;state.itemId='';state.focus=false;state.shownEnglish=false;render()}
+document.getElementById('questionSelect').onchange=e=>{state.questionId=e.target.value;state.itemId='';state.focus=false;state.shownEnglish=false;render()}
+document.getElementById('toggleEnglish').onclick=()=>{state.shownEnglish=!state.shownEnglish;answer()}
+document.getElementById('sayQuestion').onclick=()=>play(qk(),'question')
+document.getElementById('sayAnswer').onclick=()=>{if(np(gq())&&!gi())return msg('Pick a picture first.');play(ak(),'answer')}
+document.getElementById('playConversation').onclick=chat
+document.getElementById('recordQuestion').onclick=()=>record(qk(),'question')
+document.getElementById('recordAnswer').onclick=()=>{if(np(gq())&&!gi())return msg('Pick a picture first.');record(ak(),'answer')}
+document.getElementById('closeLiveCamera').onclick=closeCam
+document.getElementById('saveLiveShot').onclick=saveShot
+document.getElementById('wordSearch').oninput=cameraSelect
+document.getElementById('wordSelect').onchange=e=>{state.cameraWordId=e.target.value;manager()}
+document.getElementById('newCategoryBtn').onclick=()=>document.getElementById('newCategoryBox').classList.toggle('hidden')
+document.getElementById('showAddWordBtn').onclick=()=>document.getElementById('addWordBox').classList.toggle('hidden')
+document.getElementById('saveCategoryBtn').onclick=addCategory
+document.getElementById('englishThing').oninput=()=>{state.selectedSuggestion=null;suggestions()}
+document.getElementById('addWordBtn').onclick=addWord
+document.getElementById('randomPractice').onclick=()=>{let p=PLACES[Math.floor(Math.random()*PLACES.length)],q=p.qs[Math.floor(Math.random()*p.qs.length)],it=p.items[Math.floor(Math.random()*p.items.length)];state.placeId=p.id;state.questionId=q.id;state.itemId=it.id;state.focus=true;document.getElementById('practiceBox').innerHTML=`<div class="label">${p.name}</div><div class="bigq">${q.mi}</div><div class="answer">${ans()}</div>`;render()}
+document.getElementById('practiceSpeak').onclick=()=>play(qk(),'question')
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('./service-worker.js').catch(()=>{}))}
+render()
+</script>
+</body>
+</html>
